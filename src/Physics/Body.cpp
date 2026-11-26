@@ -47,3 +47,21 @@ void Body::IntegrateAngular(float deltaTime)
 
     ClearTorque();
 }
+
+void Body::Update(float deltaTime)
+{
+    IntegrateLinear(deltaTime);
+    IntegrateAngular(deltaTime);
+
+    if (!shape)
+    {
+        return;
+    }
+
+    bool isPolygon{shape->GetType() == ShapeType::POLYGON || shape->GetType() == ShapeType::BOX};
+    if (isPolygon)
+    {
+        PolygonShape& polygonShape{dynamic_cast<PolygonShape&>(*shape)};
+        polygonShape.UpdateVertices(rotation, position);
+    }
+}

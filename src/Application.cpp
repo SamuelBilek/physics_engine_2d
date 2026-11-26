@@ -14,8 +14,8 @@ void Application::Setup()
 {
     m_running = Graphics::OpenWindow();
 
-    auto body{std::make_unique<Body>(CircleShape{50}, Graphics::Width() / 2.0, Graphics::Height() / 2.0, 1.0)};
-    m_bodies.push_back(std::move(body));
+    auto box{std::make_unique<Body>(BoxShape{200, 100}, Graphics::Width() / 2.0, Graphics::Height() / 2.0, 1.0)};
+    m_bodies.push_back(std::move(box));
 }
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -95,10 +95,10 @@ void Application::Update()
     {
         body->AddForce(m_pushForce);
 
-        Vec2 weightForce{0.0f, body->mass * 9.8f * static_cast<float>(Constants::PIXELS_PER_METER)};
-        body->AddForce(weightForce);
+        // Vec2 weightForce{0.0f, body->mass * 9.8f * static_cast<float>(Constants::PIXELS_PER_METER)};
+        // body->AddForce(weightForce);
 
-        float torque{20.0f};
+        float torque{200.0f};
         body->AddTorque(torque);
     }
 
@@ -129,8 +129,7 @@ void Application::Update()
                 body->velocity.y *= -0.9f;
             }
         }
-        body->IntegrateLinear(deltaTime);
-        body->IntegrateAngular(deltaTime);
+        body->Update(deltaTime);
     }
     m_pushForce.x = 0;
     m_pushForce.y = 0;
@@ -149,6 +148,11 @@ void Application::Render()
         {
             CircleShape& circleShape{dynamic_cast<CircleShape&>(*body->shape)};
             Graphics::DrawCircle(body->position.x, body->position.y, circleShape.radius, body->rotation, 0xFFFFFFFF);
+        }
+        if (body->shape->GetType() == ShapeType::BOX)
+        {
+            BoxShape& boxShape{dynamic_cast<BoxShape&>(*body->shape)};
+            Graphics::DrawPolygon(body->position.x, body->position.y, boxShape.worldVertices, 0xFFFFFFFF);
         }
     }
 

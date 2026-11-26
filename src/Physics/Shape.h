@@ -31,12 +31,16 @@ struct CircleShape : public Shape
 
 struct PolygonShape : public Shape
 {
-    std::vector<Vec2> vertices{};
+    std::vector<Vec2> localVertices{};
+    std::vector<Vec2> worldVertices{};
     PolygonShape() = default;
     PolygonShape(const std::vector<Vec2>& vertices);
     ShapeType GetType() const override;
     std::unique_ptr<Shape> Clone() const override;
     float GetMomentOfInertia() const override;
+
+    // Transforamtion from local to world space
+    void UpdateVertices(float angle, const Vec2& position);
 };
 
 struct BoxShape : public PolygonShape

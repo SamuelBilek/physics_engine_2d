@@ -19,7 +19,7 @@ float CircleShape::GetMomentOfInertia() const
     return 0.5f * (radius * radius);
 }
 
-PolygonShape::PolygonShape(const std::vector<Vec2>& vertices) : vertices{vertices}
+PolygonShape::PolygonShape(const std::vector<Vec2>& vertices) : localVertices{vertices}
 {
 }
 
@@ -30,7 +30,7 @@ ShapeType PolygonShape::GetType() const
 
 std::unique_ptr<Shape> PolygonShape::Clone() const
 {
-    return std::make_unique<PolygonShape>(vertices);
+    return std::make_unique<PolygonShape>(localVertices);
 }
 
 float PolygonShape::GetMomentOfInertia() const
@@ -39,8 +39,25 @@ float PolygonShape::GetMomentOfInertia() const
     return 0.0f;
 }
 
+void PolygonShape::UpdateVertices(float angle, const Vec2& position)
+{
+    for (std::size_t i{0}; i < localVertices.size(); ++i)
+    {
+        // Rotation first, then translation
+        worldVertices[i] = localVertices[i].Rotate(angle);
+        worldVertices[i] += position;
+    }
+}
+
 BoxShape::BoxShape(float width, float height) : width{width}, height{height}
 {
+    localVertices.push_back(Vec2(-width / 2.0, -height / 2.0));
+    localVertices.push_back(Vec2(width / 2.0, -height / 2.0));
+    localVertices.push_back(Vec2(width / 2.0, height / 2.0));
+    localVertices.push_back(Vec2(-width / 2.0, height / 2.0));
+
+    // Deep copy
+    worldVertices = localVertices;
 }
 
 ShapeType BoxShape::GetType() const
