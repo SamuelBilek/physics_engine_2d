@@ -1,10 +1,17 @@
 #include "Body.h"
+#include <cmath>
 
 Body::Body(const Shape& shape, float x, float y, float mass) : shape{shape.Clone()}, position{x, y}, mass{mass}
 {
     invMass = (mass != 0.0f) ? (1 / mass) : 0.0f;
     momentOfInertia = shape.GetMomentOfInertia() * mass;
     invMomentOfInertia = (momentOfInertia != 0.0f) ? (1 / momentOfInertia) : 0.0f;
+}
+
+bool Body::IsStatic() const
+{
+    const static float epsilon = 0.005f;
+    return std::fabs(invMass - 0.0f) < epsilon;
 }
 
 void Body::AddForce(const Vec2& force)
@@ -30,6 +37,11 @@ void Body::ClearTorque()
 
 void Body::IntegrateLinear(float deltaTime)
 {
+    if (IsStatic())
+    {
+        ClearForces();
+        return;
+    }
     acceleration = sumForces * invMass;
 
     velocity += acceleration * deltaTime;
@@ -40,6 +52,11 @@ void Body::IntegrateLinear(float deltaTime)
 
 void Body::IntegrateAngular(float deltaTime)
 {
+    if (IsStatic())
+    {
+        ClearTorque();
+        return;
+    }
     angularAcceleration = sumTorque * invMomentOfInertia;
 
     angularVelocity += angularAcceleration * deltaTime;
