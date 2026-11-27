@@ -49,7 +49,8 @@ void Application::Input()
             int x{};
             int y{};
             SDL_GetMouseState(&x, &y);
-            auto smallBall{std::make_unique<Body>(CircleShape{20}, x, y, 1.0)};
+            auto smallBall{std::make_unique<Body>(CircleShape{40}, x, y, 1.0)};
+            smallBall->restitution = 0.2;
             m_bodies.push_back(std::move(smallBall));
             break;
         }
@@ -82,11 +83,11 @@ void Application::Update()
     {
         // body->AddForce(m_pushForce);
 
-        // Vec2 weightForce{0.0f, body->mass * 9.8f * static_cast<float>(Constants::PIXELS_PER_METER)};
-        // body->AddForce(weightForce);
+        Vec2 weightForce{0.0f, body->mass * 9.8f * static_cast<float>(Constants::PIXELS_PER_METER)};
+        body->AddForce(weightForce);
 
-        // Vec2 windForce{20.0f * Constants::PIXELS_PER_METER, 0.0f};
-        // body->AddForce(windForce);
+        Vec2 windForce{20.0f * Constants::PIXELS_PER_METER, 0.0f};
+        body->AddForce(windForce);
     }
 
     for (auto& body : m_bodies)
@@ -104,7 +105,7 @@ void Application::Update()
             Contact contact{};
             if (CollisionDetection::IsColliding(bodyA, bodyB, contact))
             {
-                contact.ResolvePenetration();
+                contact.ResolveCollision();
 
                 Graphics::DrawFillCircle(contact.start.x, contact.start.y, 3, 0xFFFF00FF);
                 Graphics::DrawFillCircle(contact.end.x, contact.end.y, 3, 0xFFFF00FF);
@@ -163,7 +164,7 @@ void Application::Render()
         if (body->shape->GetType() == ShapeType::CIRCLE)
         {
             CircleShape& circleShape{dynamic_cast<CircleShape&>(*body->shape)};
-            Graphics::DrawCircle(body->position.x, body->position.y, circleShape.radius, body->rotation, color);
+            Graphics::DrawFillCircle(body->position.x, body->position.y, circleShape.radius, 0xFFFFFFFF);
         }
         if (body->shape->GetType() == ShapeType::BOX)
         {

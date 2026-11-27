@@ -35,6 +35,15 @@ void Body::ClearTorque()
     sumTorque = 0;
 }
 
+void Body::ApplyImpulse(const Vec2& impulse)
+{
+    if (IsStatic())
+    {
+        return;
+    }
+    velocity += impulse * invMass;
+}
+
 void Body::IntegrateLinear(float deltaTime)
 {
     if (IsStatic())

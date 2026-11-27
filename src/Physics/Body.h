@@ -30,6 +30,9 @@ struct Body
     float momentOfInertia{};
     float invMomentOfInertia{};
 
+    // Coefficient of restitution (elasticity)
+    float restitution{1.0f};
+
     Body(const Shape& shape, float x, float y, float mass);
 
     bool IsStatic() const;
@@ -39,6 +42,8 @@ struct Body
 
     void ClearForces();
     void ClearTorque();
+
+    void ApplyImpulse(const Vec2& impulse);
 
     void IntegrateLinear(float deltaTime);
     void IntegrateAngular(float deltaTime);
