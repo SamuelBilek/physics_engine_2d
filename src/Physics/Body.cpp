@@ -44,6 +44,16 @@ void Body::ApplyImpulse(const Vec2& impulse)
     velocity += impulse * invMass;
 }
 
+void Body::ApplyImpulse(const Vec2& impulse, const Vec2& r)
+{
+    if (IsStatic())
+    {
+        return;
+    }
+    velocity += impulse * invMass;
+    angularVelocity += r.Cross(impulse) * invMomentOfInertia;
+}
+
 void Body::IntegrateLinear(float deltaTime)
 {
     if (IsStatic())

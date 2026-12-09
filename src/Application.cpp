@@ -16,13 +16,25 @@ void Application::Setup()
 {
     m_running = Graphics::OpenWindow();
 
-    auto boxA{std::make_unique<Body>(BoxShape{200, 200}, Graphics::Width() / 2, Graphics::Height() / 2, 1.0)};
-    boxA->angularVelocity = 0.4f;
-    m_bodies.push_back(std::move(boxA));
+    auto floor{std::make_unique<Body>(
+        BoxShape{Graphics::Width() - 50.0f, 50.0f}, Graphics::Width() / 2, Graphics::Height() - 50, 0.0)};
+    floor->restitution = 0.2f;
+    m_bodies.push_back(std::move(floor));
 
-    auto boxB{std::make_unique<Body>(BoxShape{200, 200}, Graphics::Width() / 2, Graphics::Height() / 2, 1.0)};
-    boxB->angularVelocity = 0.1f;
-    m_bodies.push_back(std::move(boxB));
+    auto leftWall{
+        std::make_unique<Body>(BoxShape{50.0f, Graphics::Height() - 100.0f}, 50, Graphics::Height() / 2.0 - 25, 0.0)};
+    leftWall->restitution = 0.2f;
+    m_bodies.push_back(std::move(leftWall));
+
+    auto rightWall{std::make_unique<Body>(
+        BoxShape{50.0f, Graphics::Height() - 100.0f}, Graphics::Width() - 50, Graphics::Height() / 2.0 - 25, 0.0)};
+    rightWall->restitution = 0.2f;
+    m_bodies.push_back(std::move(rightWall));
+
+    auto bigBox{std::make_unique<Body>(BoxShape{200, 200}, Graphics::Width() / 2, Graphics::Height() / 2, 0.0)};
+    bigBox->rotation = 1.4f;
+    bigBox->restitution = 0.2;
+    m_bodies.push_back(std::move(bigBox));
 }
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -50,12 +62,13 @@ void Application::Input()
             if (event.key.keysym.sym == SDLK_LEFT)
                 m_pushForce.x = -50 * Constants::PIXELS_PER_METER;
             break;
-        case SDL_MOUSEMOTION:
+        case SDL_MOUSEBUTTONDOWN:
             int x{};
             int y{};
             SDL_GetMouseState(&x, &y);
-            m_bodies[0]->position.x = x;
-            m_bodies[0]->position.y = y;
+            auto box{std::make_unique<Body>(BoxShape{50, 50}, x, y, 1.0)};
+            box->restitution = 0.2f;
+            m_bodies.push_back(std::move(box));
             break;
         }
     }
@@ -87,8 +100,8 @@ void Application::Update()
     {
         // body->AddForce(m_pushForce);
 
-        // Vec2 weightForce{0.0f, body->mass * 9.8f * static_cast<float>(Constants::PIXELS_PER_METER)};
-        // body->AddForce(weightForce);
+        Vec2 weightForce{0.0f, body->mass * 9.8f * static_cast<float>(Constants::PIXELS_PER_METER)};
+        body->AddForce(weightForce);
 
         // Vec2 windForce{20.0f * Constants::PIXELS_PER_METER, 0.0f};
         // body->AddForce(windForce);
@@ -109,7 +122,7 @@ void Application::Update()
             Contact contact{};
             if (CollisionDetection::IsColliding(bodyA, bodyB, contact))
             {
-                // contact.ResolveCollision();
+                contact.ResolveCollision();
 
                 Graphics::DrawFillCircle(contact.start.x, contact.start.y, 3, 0xFFFF00FF);
                 Graphics::DrawFillCircle(contact.end.x, contact.end.y, 3, 0xFFFF00FF);
@@ -124,34 +137,6 @@ void Application::Update()
         }
     }
 
-    for (auto& body : m_bodies)
-    {
-        if (body->shape->GetType() == ShapeType::CIRCLE)
-        {
-            CircleShape& circleShape{dynamic_cast<CircleShape&>(*body->shape)};
-            if (body->position.x + circleShape.radius > Graphics::Width())
-            {
-                body->position.x = Graphics::Width() - circleShape.radius;
-                body->velocity.x *= -0.9f;
-            }
-            if (body->position.x - circleShape.radius < 0)
-            {
-                body->position.x = circleShape.radius;
-                body->velocity.x *= -0.9f;
-            }
-
-            if (body->position.y + circleShape.radius > Graphics::Height())
-            {
-                body->position.y = Graphics::Height() - circleShape.radius;
-                body->velocity.y *= -0.9f;
-            }
-            if (body->position.y - circleShape.radius < 0)
-            {
-                body->position.y = circleShape.radius;
-                body->velocity.y *= -0.9f;
-            }
-        }
-    }
     m_pushForce.x = 0;
     m_pushForce.y = 0;
 }
@@ -168,7 +153,7 @@ void Application::Render()
         if (body->shape->GetType() == ShapeType::CIRCLE)
         {
             CircleShape& circleShape{dynamic_cast<CircleShape&>(*body->shape)};
-            Graphics::DrawFillCircle(body->position.x, body->position.y, circleShape.radius, color);
+            Graphics::DrawCircle(body->position.x, body->position.y, circleShape.radius, body->rotation, color);
         }
         if (body->shape->GetType() == ShapeType::BOX)
         {

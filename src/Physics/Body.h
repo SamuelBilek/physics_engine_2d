@@ -33,6 +33,8 @@ struct Body
     // Coefficient of restitution (elasticity)
     float restitution{1.0f};
 
+    float friction{0.7};
+
     Body(const Shape& shape, float x, float y, float mass);
 
     bool IsStatic() const;
@@ -44,6 +46,7 @@ struct Body
     void ClearTorque();
 
     void ApplyImpulse(const Vec2& impulse);
+    void ApplyImpulse(const Vec2& impulse, const Vec2& r);
 
     void IntegrateLinear(float deltaTime);
     void IntegrateAngular(float deltaTime);
