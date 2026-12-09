@@ -1,4 +1,5 @@
 #include "Shape.h"
+#include <limits>
 
 CircleShape::CircleShape(float radius) : radius{radius}
 {
@@ -37,6 +38,45 @@ float PolygonShape::GetMomentOfInertia() const
 {
     // TODO
     return 0.0f;
+}
+
+Vec2 PolygonShape::EdgeAt(int index) const
+{
+    int currVertex{index};
+    int nextVertex{(index + 1) % static_cast<int>(worldVertices.size())};
+    return worldVertices[nextVertex] - worldVertices[currVertex];
+}
+
+float PolygonShape::FindMinSeparation(const PolygonShape& other, Vec2& axis, Vec2& point) const
+{
+    float separation{std::numeric_limits<float>::lowest()};
+
+    for (size_t i{0}; i < worldVertices.size(); ++i)
+    {
+        const Vec2& v{worldVertices[i]};
+        Vec2 normal{EdgeAt(i).Normal()};
+
+        float minSep{std::numeric_limits<float>::max()};
+        Vec2 minVertex{};
+
+        for (size_t j{0}; j < other.worldVertices.size(); ++j)
+        {
+            const Vec2& vOther{other.worldVertices[j]};
+            float proj{(vOther - v).Dot(normal)};
+            if (proj < minSep)
+            {
+                minSep = proj;
+                minVertex = vOther;
+            }
+        }
+        if (minSep > separation)
+        {
+            separation = minSep;
+            axis = EdgeAt(i);
+            point = minVertex;
+        }
+    }
+    return separation;
 }
 
 void PolygonShape::UpdateVertices(float angle, const Vec2& position)

@@ -38,8 +38,10 @@ struct PolygonShape : public Shape
     ShapeType GetType() const override;
     std::unique_ptr<Shape> Clone() const override;
     float GetMomentOfInertia() const override;
+    Vec2 EdgeAt(int index) const;
+    float FindMinSeparation(const PolygonShape& other, Vec2& axis, Vec2& point) const;
 
-    // Transforamtion from local to world space
+    // Transformation from local to world space
     void UpdateVertices(float angle, const Vec2& position);
 };
 
