@@ -8,6 +8,7 @@
 class Application
 {
   private:
+    bool m_debug{false};
     bool m_running{false};
     std::vector<std::unique_ptr<Body>> m_bodies{};
     Vec2 m_pushForce{};

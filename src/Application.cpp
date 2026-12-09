@@ -18,7 +18,7 @@ void Application::Setup()
 
     auto floor{std::make_unique<Body>(
         BoxShape{Graphics::Width() - 50.0f, 50.0f}, Graphics::Width() / 2, Graphics::Height() - 50, 0.0)};
-    floor->restitution = 0.2f;
+    floor->restitution = 0.5f;
     m_bodies.push_back(std::move(floor));
 
     auto leftWall{
@@ -33,7 +33,7 @@ void Application::Setup()
 
     auto bigBox{std::make_unique<Body>(BoxShape{200, 200}, Graphics::Width() / 2, Graphics::Height() / 2, 0.0)};
     bigBox->rotation = 1.4f;
-    bigBox->restitution = 0.2;
+    bigBox->restitution = 0.7;
     m_bodies.push_back(std::move(bigBox));
 }
 
@@ -53,6 +53,8 @@ void Application::Input()
         case SDL_KEYDOWN:
             if (event.key.keysym.sym == SDLK_ESCAPE)
                 m_running = false;
+            if (event.key.keysym.sym == SDLK_F1)
+                m_debug = !m_debug;
             if (event.key.keysym.sym == SDLK_UP)
                 m_pushForce.y = -50 * Constants::PIXELS_PER_METER;
             if (event.key.keysym.sym == SDLK_RIGHT)
@@ -66,9 +68,15 @@ void Application::Input()
             int x{};
             int y{};
             SDL_GetMouseState(&x, &y);
-            auto box{std::make_unique<Body>(BoxShape{50, 50}, x, y, 1.0)};
-            box->restitution = 0.2f;
-            m_bodies.push_back(std::move(box));
+            static std::vector<Vec2> vertices{{30, 30}, {-30, 30}, {-30, -30}, {80, -100}, {100, -80}};
+            auto polygon{std::make_unique<Body>(PolygonShape{vertices}, x, y, 1.0)};
+            polygon->restitution = 0.1f;
+            polygon->friction = 0.7f;
+            m_bodies.push_back(std::move(polygon));
+            // auto circle{std::make_unique<Body>(CircleShape{30}, x, y, 1.0)};
+            // circle->restitution = 0.1f;
+            // circle->friction = 0.7f;
+            // m_bodies.push_back(std::move(circle));
             break;
         }
     }
@@ -124,15 +132,18 @@ void Application::Update()
             {
                 contact.ResolveCollision();
 
-                Graphics::DrawFillCircle(contact.start.x, contact.start.y, 3, 0xFFFF00FF);
-                Graphics::DrawFillCircle(contact.end.x, contact.end.y, 3, 0xFFFF00FF);
-                Graphics::DrawLine(contact.start.x,
-                                   contact.start.y,
-                                   contact.start.x + contact.normal.x * 15,
-                                   contact.start.y + contact.normal.y * 15,
-                                   0xFFFF00FF);
-                bodyA.isColliding = true;
-                bodyB.isColliding = true;
+                if (m_debug)
+                {
+                    Graphics::DrawFillCircle(contact.start.x, contact.start.y, 3, 0xFFFF00FF);
+                    Graphics::DrawFillCircle(contact.end.x, contact.end.y, 3, 0xFFFF00FF);
+                    Graphics::DrawLine(contact.start.x,
+                                       contact.start.y,
+                                       contact.start.x + contact.normal.x * 15,
+                                       contact.start.y + contact.normal.y * 15,
+                                       0xFFFF00FF);
+                    bodyA.isColliding = true;
+                    bodyB.isColliding = true;
+                }
             }
         }
     }
@@ -148,17 +159,20 @@ void Application::Render()
 {
     for (const auto& body : m_bodies)
     {
-        Uint32 color = body->isColliding ? 0xFF0000FF : 0xFFFFFFFF;
-
         if (body->shape->GetType() == ShapeType::CIRCLE)
         {
             CircleShape& circleShape{dynamic_cast<CircleShape&>(*body->shape)};
-            Graphics::DrawCircle(body->position.x, body->position.y, circleShape.radius, body->rotation, color);
+            Graphics::DrawCircle(body->position.x, body->position.y, circleShape.radius, body->rotation, 0xFF00FF00);
         }
         if (body->shape->GetType() == ShapeType::BOX)
         {
             BoxShape& boxShape{dynamic_cast<BoxShape&>(*body->shape)};
-            Graphics::DrawPolygon(body->position.x, body->position.y, boxShape.worldVertices, color);
+            Graphics::DrawPolygon(body->position.x, body->position.y, boxShape.worldVertices, 0xFF00FF00);
+        }
+        if (body->shape->GetType() == ShapeType::POLYGON)
+        {
+            PolygonShape& polygonShape{dynamic_cast<PolygonShape&>(*body->shape)};
+            Graphics::DrawPolygon(body->position.x, body->position.y, polygonShape.worldVertices, 0xFF00FF00);
         }
     }
 

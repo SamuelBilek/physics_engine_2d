@@ -20,7 +20,7 @@ float CircleShape::GetMomentOfInertia() const
     return 0.5f * (radius * radius);
 }
 
-PolygonShape::PolygonShape(const std::vector<Vec2>& vertices) : localVertices{vertices}
+PolygonShape::PolygonShape(const std::vector<Vec2>& vertices) : localVertices{vertices}, worldVertices{vertices}
 {
 }
 
@@ -36,8 +36,7 @@ std::unique_ptr<Shape> PolygonShape::Clone() const
 
 float PolygonShape::GetMomentOfInertia() const
 {
-    // TODO
-    return 0.0f;
+    return 5000.0f; // TODO: Remove magic number
 }
 
 Vec2 PolygonShape::EdgeAt(int index) const
