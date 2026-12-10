@@ -6,3 +6,13 @@ Tech stack:
 
 - C++ 20
 - SDL 2.32.10 (extensions SDL_image, SDL_gfx)
+
+Controls:
+
+- LMB - spawn basketball
+- RMB - spawn wooden box
+- MOUSEMIDDLE - spawn rock
+- ESC - quit
+- F1 - debug overlay
+
+![Screenshot](docs/screenshot.jpg)
