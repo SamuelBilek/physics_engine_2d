@@ -20,6 +20,11 @@ float CircleShape::GetMomentOfInertia() const
     return 0.5f * (radius * radius);
 }
 
+void CircleShape::UpdateVertices(float angle, const Vec2& position)
+{
+    return; // Circles do not have vertices to be updated
+}
+
 PolygonShape::PolygonShape(const std::vector<Vec2>& vertices) : localVertices{vertices}, worldVertices{vertices}
 {
 }

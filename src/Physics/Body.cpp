@@ -114,10 +114,5 @@ void Body::Update(float deltaTime)
         return;
     }
 
-    bool isPolygon{shape->GetType() == ShapeType::POLYGON || shape->GetType() == ShapeType::BOX};
-    if (isPolygon)
-    {
-        PolygonShape& polygonShape{dynamic_cast<PolygonShape&>(*shape)};
-        polygonShape.UpdateVertices(rotation, position);
-    }
+    shape->UpdateVertices(rotation, position);
 }
