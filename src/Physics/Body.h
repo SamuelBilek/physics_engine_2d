@@ -8,8 +8,6 @@
 
 struct Body
 {
-    bool isColliding{false};
-
     std::unique_ptr<Shape> shape{nullptr};
 
     // Linear motion
@@ -36,6 +34,7 @@ struct Body
     float restitution{1.0f};
 
     float friction{0.7};
+    uint32_t color{0xFFFFFFFF};
 
     SDL_Texture* texture{nullptr};
 
