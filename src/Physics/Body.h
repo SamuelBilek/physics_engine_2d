@@ -2,6 +2,8 @@
 
 #include "Shape.h"
 #include "Vec2.h"
+#include <SDL.h>
+#include <SDL_image.h>
 #include <memory>
 
 struct Body
@@ -35,7 +37,11 @@ struct Body
 
     float friction{0.7};
 
+    SDL_Texture* texture{nullptr};
+
     Body(const Shape& shape, float x, float y, float mass);
+    ~Body();
+    void SetTexture(const char* fileName);
 
     bool IsStatic() const;
 

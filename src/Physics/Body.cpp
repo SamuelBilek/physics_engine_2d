@@ -1,4 +1,5 @@
 #include "Body.h"
+#include "../Graphics.h"
 #include <cmath>
 
 Body::Body(const Shape& shape, float x, float y, float mass) : shape{shape.Clone()}, position{x, y}, mass{mass}
@@ -6,6 +7,25 @@ Body::Body(const Shape& shape, float x, float y, float mass) : shape{shape.Clone
     invMass = (mass != 0.0f) ? (1 / mass) : 0.0f;
     momentOfInertia = shape.GetMomentOfInertia() * mass;
     invMomentOfInertia = (momentOfInertia != 0.0f) ? (1 / momentOfInertia) : 0.0f;
+}
+
+Body::~Body()
+{
+    if (texture)
+    {
+        SDL_DestroyTexture(texture);
+        texture = nullptr;
+    }
+}
+
+void Body::SetTexture(const char* fileName)
+{
+    SDL_Surface* surface{IMG_Load(fileName)};
+    if (surface)
+    {
+        texture = SDL_CreateTextureFromSurface(Graphics::renderer, surface);
+        SDL_FreeSurface(surface);
+    }
 }
 
 bool Body::IsStatic() const

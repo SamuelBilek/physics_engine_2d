@@ -32,6 +32,7 @@ void Application::Setup()
     m_bodies.push_back(std::move(rightWall));
 
     auto bigBox{std::make_unique<Body>(BoxShape{200, 200}, Graphics::Width() / 2, Graphics::Height() / 2, 0.0)};
+    bigBox->SetTexture("assets/crate.png");
     bigBox->rotation = 1.4f;
     bigBox->restitution = 0.7;
     m_bodies.push_back(std::move(bigBox));
@@ -68,15 +69,28 @@ void Application::Input()
             int x{};
             int y{};
             SDL_GetMouseState(&x, &y);
-            static std::vector<Vec2> vertices{{30, 30}, {-30, 30}, {-30, -30}, {80, -100}, {100, -80}};
-            auto polygon{std::make_unique<Body>(PolygonShape{vertices}, x, y, 1.0)};
-            polygon->restitution = 0.1f;
-            polygon->friction = 0.7f;
-            m_bodies.push_back(std::move(polygon));
-            // auto circle{std::make_unique<Body>(CircleShape{30}, x, y, 1.0)};
-            // circle->restitution = 0.1f;
-            // circle->friction = 0.7f;
-            // m_bodies.push_back(std::move(circle));
+            if (event.button.button == SDL_BUTTON_LEFT)
+            {
+                auto circle{std::make_unique<Body>(CircleShape{30}, x, y, 1.0)};
+                circle->SetTexture("assets/basketball.png");
+                circle->restitution = 0.5f;
+                m_bodies.push_back(std::move(circle));
+            }
+            if (event.button.button == SDL_BUTTON_RIGHT)
+            {
+                auto box{std::make_unique<Body>(BoxShape{60, 60}, x, y, 1.0)};
+                box->SetTexture("assets/crate.png");
+                box->restitution = 0.2f;
+                m_bodies.push_back(std::move(box));
+            }
+            if (event.button.button == SDL_BUTTON_MIDDLE)
+            {
+                static std::vector<Vec2> vertices{{30, 30}, {-30, 30}, {-30, -30}, {80, -100}, {100, -80}};
+                auto polygon{std::make_unique<Body>(PolygonShape{vertices}, x, y, 1.0)};
+                polygon->restitution = 0.1f;
+                polygon->friction = 0.7f;
+                m_bodies.push_back(std::move(polygon));
+            }
             break;
         }
     }
@@ -162,17 +176,42 @@ void Application::Render()
         if (body->shape->GetType() == ShapeType::CIRCLE)
         {
             CircleShape& circleShape{dynamic_cast<CircleShape&>(*body->shape)};
-            Graphics::DrawCircle(body->position.x, body->position.y, circleShape.radius, body->rotation, 0xFF00FF00);
+            if (body->texture)
+            {
+                Graphics::DrawTexture(body->position.x,
+                                      body->position.y,
+                                      circleShape.radius * 2,
+                                      circleShape.radius * 2,
+                                      body->rotation,
+                                      body->texture);
+            }
+            if (m_debug)
+            {
+                Graphics::DrawCircle(
+                    body->position.x, body->position.y, circleShape.radius, body->rotation, 0xFF00FF00);
+            }
         }
         if (body->shape->GetType() == ShapeType::BOX)
         {
             BoxShape& boxShape{dynamic_cast<BoxShape&>(*body->shape)};
-            Graphics::DrawPolygon(body->position.x, body->position.y, boxShape.worldVertices, 0xFF00FF00);
+            if (body->texture)
+            {
+                Graphics::DrawTexture(
+                    body->position.x, body->position.y, boxShape.width, boxShape.height, body->rotation, body->texture);
+            }
+            if (m_debug)
+            {
+                Graphics::DrawPolygon(body->position.x, body->position.y, boxShape.worldVertices, 0xFF00FF00);
+            }
         }
         if (body->shape->GetType() == ShapeType::POLYGON)
         {
             PolygonShape& polygonShape{dynamic_cast<PolygonShape&>(*body->shape)};
-            Graphics::DrawPolygon(body->position.x, body->position.y, polygonShape.worldVertices, 0xFF00FF00);
+            Graphics::DrawFillPolygon(body->position.x, body->position.y, polygonShape.worldVertices, 0xFFFFFFFF);
+            if (m_debug)
+            {
+                Graphics::DrawPolygon(body->position.x, body->position.y, polygonShape.worldVertices, 0xFF00FF00);
+            }
         }
     }
 

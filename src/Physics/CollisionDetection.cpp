@@ -28,7 +28,7 @@ bool IsColliding(Body& a, Body& b, Contact& contact)
     }
     if (bIsPolygon && aIsCircle)
     {
-        IsCollidingPolygonCircle(b, a, contact);
+        return IsCollidingPolygonCircle(b, a, contact);
     }
 
     return false;
