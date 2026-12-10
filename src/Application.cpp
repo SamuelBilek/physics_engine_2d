@@ -25,20 +25,33 @@ void Application::Setup()
     auto leftWall{
         std::make_unique<Body>(BoxShape{50.0f, Graphics::Height() - 100.0f}, 50, Graphics::Height() / 2.0 - 25, 0.0)};
     leftWall->color = Color::DARK_GRAY;
-    leftWall->restitution = 0.2f;
+    leftWall->restitution = 0.5f;
     m_world->AddBody(std::move(leftWall));
 
     auto rightWall{std::make_unique<Body>(
         BoxShape{50.0f, Graphics::Height() - 100.0f}, Graphics::Width() - 50, Graphics::Height() / 2.0 - 25, 0.0)};
     rightWall->color = Color::DARK_GRAY;
-    rightWall->restitution = 0.2f;
+    rightWall->restitution = 0.5f;
     m_world->AddBody(std::move(rightWall));
 
-    auto bigBox{std::make_unique<Body>(BoxShape{200, 200}, Graphics::Width() / 2, Graphics::Height() / 2, 0.0)};
-    bigBox->SetTexture("assets/crate.png");
-    bigBox->rotation = 1.4f;
-    bigBox->restitution = 0.7;
-    m_world->AddBody(std::move(bigBox));
+    auto bigBoxA{std::make_unique<Body>(BoxShape{200, 200}, Graphics::Width() / 2, Graphics::Height() / 2, 0.0)};
+    bigBoxA->SetTexture("assets/crate.png");
+    bigBoxA->rotation = 1.4f;
+    bigBoxA->restitution = 0.7;
+    m_world->AddBody(std::move(bigBoxA));
+
+    auto bigBoxB{std::make_unique<Body>(BoxShape{200, 200}, Graphics::Width() / 4, Graphics::Height() / 3, 0.0)};
+    bigBoxB->SetTexture("assets/crate.png");
+    bigBoxB->rotation = 0.8f;
+    bigBoxB->restitution = 0.7;
+    m_world->AddBody(std::move(bigBoxB));
+
+    auto bigBoxC{
+        std::make_unique<Body>(BoxShape{200, 200}, Graphics::Width() * 2 / 3, Graphics::Height() * 2 / 3, 0.0)};
+    bigBoxC->SetTexture("assets/crate.png");
+    bigBoxC->rotation = -0.6f;
+    bigBoxC->restitution = 0.7;
+    m_world->AddBody(std::move(bigBoxC));
 }
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -78,7 +91,8 @@ void Application::Input()
             {
                 auto circle{std::make_unique<Body>(CircleShape{30}, x, y, 1.0)};
                 circle->SetTexture("assets/basketball.png");
-                circle->restitution = 0.5f;
+                circle->restitution = 0.7f;
+                circle->friction = 0.4f;
                 m_world->AddBody(std::move(circle));
             }
             if (event.button.button == SDL_BUTTON_RIGHT)
@@ -93,7 +107,7 @@ void Application::Input()
                 static std::vector<Vec2> vertices{{30, 50}, {-40, 30}, {-70, -20}, {50, -60}, {80, 10}};
                 auto polygon{std::make_unique<Body>(PolygonShape{vertices}, x, y, 1.0)};
                 polygon->restitution = 0.1f;
-                polygon->friction = 0.7f;
+                polygon->friction = 0.8f;
                 polygon->color = Color::STONE_GRAY;
                 m_world->AddBody(std::move(polygon));
             }
